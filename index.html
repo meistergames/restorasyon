@@ -330,7 +330,7 @@ let save={v:4,lvl:1,items:{},vk:0,tools:{},tg:[],lives:5,lifeT:0,inf:0,infInv:[]
 const OLDMAP={iznik:'tr_lale',amfora:'gr_siyah',hali:'ir_madalyon',kase:'jp_raku',delft:'nl_degirmen',ming:'cn_lotus'};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.lvl){save.lvl=s.lvl|0||1;
  save.vk=Math.max(0,s.vk|0);if(s.tools&&typeof s.tools==='object')save.tools=s.tools;if(Array.isArray(s.tg))save.tg=s.tg;
- ['lives','lifeT','inf','streak'].forEach(k=>{if(typeof s[k]==='number')save[k]=s[k];});if(Array.isArray(s.infInv)&&s.infInv.length){save.inf=Math.max(Date.now(),save.inf)+s.infInv.reduce((x,m)=>x+(+m||0),0)*60000;save.infInv=[];}if(Array.isArray(s.met))save.met=s.met;['dly','ach','st','set','achSeen','mp'].forEach(k=>{if(s[k]&&typeof s[k]==='object')save[k]=s[k];});if(s.achV)save.achV=s.achV;
+ ['lives','lifeT','inf','streak'].forEach(k=>{if(typeof s[k]==='number')save[k]=s[k];});if(Array.isArray(s.infInv))save.infInv=s.infInv;if(Array.isArray(s.met))save.met=s.met;['dly','ach','st','set','achSeen','mp'].forEach(k=>{if(s[k]&&typeof s[k]==='object')save[k]=s[k];});if(s.achV)save.achV=s.achV;
  if(s.items)save.items=s.items;
  else if(s.counts){for(const k in s.counts){const id=OLDMAP[k],n=s.counts[k]|0;if(id&&n>0)save.items[id]={n,r:0};}}}}catch(e){}
 save.st=Object.assign({pure:0,used:{},best:0,boss:0,pureBest:0,perfect:0,toolN:0,loginRun:0,loginBest:0,coinTot:0,spent:0},save.st);if(!save.achV){const o=save.ach||{},cl=k=>o[k]===2,n={};let r=0;for(const k of['first','r10','r50','r100']){if(cl(k))r++;else break;}if(r)n.rest=r;if(cl('hall'))n.halls=1;if(cl('rare5'))n.rare=2;if(cl('pure5'))n.pure=2;if(cl('tools'))n.kit=1;if(cl('streak5'))n.streak=2;if(cl('boss'))n.boss=1;save.ach=n;save.achV=2;}save.achSeen=save.achSeen&&typeof save.achSeen==='object'?save.achSeen:{};save.mp=save.mp&&typeof save.mp==='object'?save.mp:{};save.set=Object.assign({snd:true,vib:true},save.set);save.dly=Object.assign({last:'',day:0},save.dly);
@@ -963,7 +963,7 @@ function openLives(then){tickLives();const out=save.lives<=0&&!infOn();
  if($('#lRef'))$('#lRef').onclick=()=>{if(save.vk<60)return;save.vk-=60;addSpent(60);save.lives=MAXL;save.lifeT=0;persist();SFX.chime();go();};
  $('#lX').onclick=()=>{closePanel();hud();};}
 function rewardText(r){const o=[];let vk=r.vk|0;if(r.tools)for(const id in r.tools){const t=TOOL[id];if(toolOpen(t))o.push(t.name+' ×'+r.tools[id]);else vk+=t.price*r.tools[id];}if(r.inf)o.push(r.inf+tr(' dk ∞ can'));if(vk)o.unshift(vk+tr(' sikke'));return o.join(' + ');}
-function grant(r){const txt=rewardText(r);let vk=r.vk|0;if(r.tools)for(const id in r.tools){const t=TOOL[id];if(toolOpen(t))save.tools[id]=(save.tools[id]|0)+r.tools[id];else vk+=t.price*r.tools[id];}if(r.inf){save.inf=Math.max(Date.now(),save.inf)+r.inf*60000;}save.vk+=vk;persist();hud();return txt;}
+function grant(r){const txt=rewardText(r);let vk=r.vk|0;if(r.tools)for(const id in r.tools){const t=TOOL[id];if(toolOpen(t))save.tools[id]=(save.tools[id]|0)+r.tools[id];else vk+=t.price*r.tools[id];}if(r.inf)save.infInv.push(r.inf);save.vk+=vk;persist();hud();return txt;}
 const DAILY=[{vk:20},{tools:{buyutec:1}},{inf:15},{vk:40},{tools:{firca:1}},{tools:{ektepsi:1}},{tools:{usta:1},inf:30,vk:100}];
 function dkey(t){const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function checkDaily(){const today=dkey(Date.now());if(save.dly.last===today)return;
