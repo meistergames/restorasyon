@@ -1256,7 +1256,7 @@ function onTap(x,y){
  if(G.toolMode){toolTap(x,y);return;}
  const p=pickPiece(x,y);if(!p)return;
  if(isBlocked(p)){p.shake=.35;SFX.deny();return;}
- if(benchable(p)){startFly(p,'bench',0);G.combo=(G.combo|0)+1;if(G.combo>=3)comboFx(x,y,G.combo);}
+ if(benchable(p)){const risky=G.pieces.some(q=>q!==p&&q.state==='pile'&&!isBlocked(q)&&!benchable(q));startFly(p,'bench',0);if(risky){G.combo=(G.combo|0)+1;if(G.combo>=3)comboFx(x,y,G.combo);}}
  else{G.combo=0;
   if(slotIdx(p.a)>=0&&G.arts[p.a].mp){G.mpHint=(G.mpHint|0)+1;if(G.mpHint%3===1)say('order',true);}
   if(G.tray.length>=TRAYN){p.shake=.45;G.trayFlash=.7;SFX.warn();vib(25);return;}
