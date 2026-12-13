@@ -950,7 +950,7 @@ function nextLife(){return save.lifeT+LIFE_MS-Date.now();}
 function lifeText(){tickLives();if(infOn())return'∞ '+fmt(save.inf-Date.now());return save.lives+(save.lives<MAXL?' · '+fmt(nextLife()):'');}
 function loseLife(){if(infOn())return;tickLives();if(save.lives>=MAXL)save.lifeT=Date.now();save.lives=Math.max(0,save.lives-1);persist();}
 function addX(c){['shopX','aX','sX','lX'].forEach(id=>{const k=c.querySelector('#'+id);if(!k)return;k.style.display='none';const x=document.createElement('button');x.className='cx';x.setAttribute('aria-label',tr('Kapat'));x.textContent='✕';x.onclick=()=>k.click();c.appendChild(x);});}
-function panel(html){const c=$('#shopc');c.innerHTML=html;addX(c);$('#shop').style.display='flex';animIn($('#shop'),c);}
+function panel(html,quiet){const c=$('#shopc'),sc=c.scrollTop;c.innerHTML=html;addX(c);$('#shop').style.display='flex';if(quiet)c.scrollTop=sc;else animIn($('#shop'),c);}
 function closePanel(){$('#shop').style.display='none';}
 function openLives(then){tickLives();const out=save.lives<=0&&!infOn();
  let h=`<h2>${out?tr('Canların bitti'):tr('Canlar')}</h2><div style="font-size:26px;letter-spacing:2px">${IC('can','hrt').repeat(save.lives)}${IC('can','hrt off').repeat(MAXL-save.lives)}</div>`;
@@ -971,7 +971,7 @@ function checkDaily(){const today=dkey(Date.now());if(save.dly.last===today)retu
  const day=save.dly.last===dkey(Date.now()-864e5)?save.dly.day%7+1:1;
  let cells='';DAILY.forEach((r,i)=>{const d=i+1,st=d<day?'past':d===day?'now':'';cells+=tr`<div class="dc ${st}${d===7?' big':''}"><b>${d}. gün</b><span>${d===7?IC('sandik','dci'):d<day?'✓':IC('hediye','dci')}</span><small>${rewardText(r)}</small></div>`;});
  panel(tr`<h2>Günlük Hediye</h2><p>${day}. gün! Her gün gir, 7. günde büyük sandık.<br><small>Bir gün kaçırırsan takvim başa döner.</small></p><div class="dgrid">${cells}</div><button class="bt" id="dGet">Topla: ${rewardText(DAILY[day-1])}</button>`);
- $('#dGet').onclick=()=>{save.st.loginRun=(save.dly.last===dkey(Date.now()-864e5)?(save.st.loginRun|0):0)+1;save.st.loginBest=Math.max(save.st.loginBest|0,save.st.loginRun);const t=grant(DAILY[day-1]);save.dly={last:today,day};persist();SFX.win();const rc=$('#dGet').getBoundingClientRect();closePanel();rewardFly(DAILY[day-1],rc);};}
+ $('#dGet').onclick=()=>{save.st.loginRun=(save.dly.last===dkey(Date.now()-864e5)?(save.st.loginRun|0):0)+1;save.st.loginBest=Math.max(save.st.loginBest|0,save.st.loginRun);const t=grant(DAILY[day-1]);save.dly={last:today,day};persist();SFX.win();closePanel();rewardFly(DAILY[day-1]);};}
 const sumItems=k=>Object.values(save.items).reduce((s,i)=>s+(i[k]|0),0);
 const hallsDone=()=>HALLS.filter((h,i)=>hallDone(i)).length;
 const kindsGot=()=>ITEMS.filter(t=>cnt(t.id)>0).length;
@@ -1001,12 +1001,12 @@ function achReady(){return ACH.some(a=>achInfo(a).ready);}
 let achT=null;
 function checkAch(){let nw=null;ACH.forEach(a=>{const I=achInfo(a),seen=save.achSeen[a.id]|0;if(I.ready&&seen<=I.c){save.achSeen[a.id]=I.c+1;nw=a;}});
  if(nw){persist();ribbon(IC('basarimlar'),tr`Başarım: <b>${nw.n}</b> · dokun, topla`,3000,openAch);SFX.chime();}hud();}
-function openAch(){let h=tr('<h2>Başarımlar</h2>');
+function openAch(quiet){let h=tr('<h2>Başarımlar</h2>');
  const L2=ACH.map(a=>[a,achInfo(a)]).sort((x,y)=>(y[1].ready-x[1].ready)||(x[1].done-y[1].done)||(Math.min(1,y[1].v/y[1].m)-Math.min(1,x[1].v/x[1].m)));
  L2.forEach(([a,I])=>{const pct=I.done?100:Math.min(100,I.v/I.m*100),col=MEDAL[Math.min(I.c,MEDAL.length-1)];
   h+=`<div class="srow ach${I.done?' lockd':''}${I.ready?' rdy':''}"><span class="ti medal" style="--mc:${col}">${IC('basarimlar')}<i>${I.done?'★':I.c+1}</i></span><div class="tx"><b>${a.n}</b> <span class="own">${tr('Seviye')} ${Math.min(I.c+1,I.T)}/${I.T}</span><small>${I.done?tr('Tüm seviyeler tamamlandı!'):a.d.replace('{m}',I.m)}</small><div class="abar"><i style="width:${pct}%"></i></div><small>${I.done?'':`${Math.min(I.v,I.m)}/${I.m} · ${tr('Ödül')}: ${rewardText(I.r)}`}</small></div>${I.ready?`<button class="buy" data-a="${a.id}">${tr('Topla')}</button>`:I.done?'<span class="own">✓</span>':''}</div>`;});
- h+=tr('<button class="bt sec" id="aX">Kapat</button>');panel(h);
- document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=ACH.find(x=>x.id===b.dataset.a),I=achInfo(a);if(!I.ready)return;save.ach[a.id]=I.c+1;const rect=b.getBoundingClientRect();grant(I.r);SFX.win();rewardFly(I.r,rect);checkAch();openAch();});
+ h+=tr('<button class="bt sec" id="aX">Kapat</button>');panel(h,quiet);
+ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=ACH.find(x=>x.id===b.dataset.a),I=achInfo(a);if(!I.ready)return;save.ach[a.id]=I.c+1;grant(I.r);SFX.win();rewardFly(I.r);checkAch();openAch(true);});
  $('#aX').onclick=()=>{closePanel();hud();};}
 function openSettings(){const on=v=>v?tr('Açık'):tr('Kapalı');
  panel(tr`<h2>Ayarlar</h2><button class="bt" id="sSnd">🔊 Ses: ${on(save.set.snd)}</button><button class="bt" id="sVib">📳 Titreşim: ${on(save.set.vib)}</button><button class="bt sec" id="sRst" style="color:#ff9a8a">İlerlemeyi sıfırla (geliştirme)</button><button class="bt sec" id="sX">Kapat</button>`);
@@ -1117,12 +1117,12 @@ function buyFly(t,rect){const fr=$('#vkb').getBoundingClientRect(),x1=rect.left+
    const row=document.querySelector(`#shopc [data-t="${t.id}"]`);if(row){const r2=row.closest('.srow');if(r2){r2.classList.remove('glow');void r2.offsetWidth;r2.classList.add('glow');}}}};}}
 
 function infHint(){const t=$('#toast'),hr=$('#hb').getBoundingClientRect();t.style.top=(hr.bottom+10)+'px';toast(tr('Sınırsız canların burada saklanıyor. Zor bir bölümde kalbe dokun ve istediğin zaman başlat.'),5200);bumpEl($('#hb'));}
-function rewardFly(r,rect){const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+function rewardFly(r,rect){const C=!rect,cx=C?W/2:rect.left+rect.width/2,cy=C?H*.45:rect.top+rect.height/2,K=C?1.6:1;
  const parts=[];if(r.vk)parts.push(`<span>${IC('sikke','ii')} +${r.vk}</span>`);if(r.inf)parts.push(`<span>${IC('can','ii')} ∞ ${r.inf} ${tr('dk')}</span>`);
  if(r.tools)for(const k in r.tools){const t=TOOL[k];if(t)parts.push(`<span data-tool="${k}">${t.ic.replace('class="ic"','class="ii"')} ×${r.tools[k]}</span>`);}
  const box=fxEl('rpop');box.innerHTML=parts.join('');document.body.appendChild(box);
  const bw=box.offsetWidth,bh=box.offsetHeight,x=Math.max(8,Math.min(W-bw-8,cx-bw/2)),y=cy-bh/2;
- box.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:0},{transform:`translate(${x}px,${y-18}px) scale(1.15)`,opacity:1,offset:.35},{transform:`translate(${x}px,${y-20}px) scale(1)`,opacity:1}],{duration:650,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'forwards'});
+ if(C)box.classList.add('ctr');box.animate([{transform:`translate(${x}px,${y}px) scale(${.3*K})`,opacity:0},{transform:`translate(${x}px,${y-18}px) scale(${1.15*K})`,opacity:1,offset:.35},{transform:`translate(${x}px,${y-20}px) scale(${K})`,opacity:1}],{duration:650,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'forwards'});
  SFX.chime();if(r.vk){const vn=$('#vkn');vn.textContent=save.vk-r.vk;}
  setTimeout(()=>{$('#top').classList.add('lift');const br=box.getBoundingClientRect();
   box.querySelectorAll('span').forEach((sp,i)=>{const s0=sp.getBoundingClientRect(),isInf=sp.innerHTML.includes('can.webp'),tgt=(isInf?$('#hb'):$('#vkb')).getBoundingClientRect();
