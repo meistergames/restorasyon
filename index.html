@@ -1456,7 +1456,8 @@ const MR_REG=[
  [[[[0,0],[756,0],[756,240],[570,505],[190,505],[0,240]]],[]],
  [[MR_CARPET],[]],
  [[MR_DOOR],[]]];
-const mrImg={};function mrLoad(name,cb){if(mrImg[name]&&mrImg[name].ok)return cb();if(!mrImg[name]){const a=new Image(),b=new Image(),o={a,b,n:0,ok:false,cbs:[]};mrImg[name]=o;const d=()=>{if(++o.n===2){o.ok=true;o.cbs.forEach(f=>f());}};a.onload=d;b.onload=d;a.src='assets/salonlar/'+name+'_harap.webp';b.src='assets/salonlar/'+name+'_yeni.webp';const f=new Image();f.onload=()=>{o.f=f;};f.src='assets/salonlar/'+name+'_dolu.webp';}mrImg[name].cbs.push(cb);}
+const mrImg={};function mrLoad(name,cb){if(mrImg[name]&&mrImg[name].ok)return cb();if(!mrImg[name]){const a=new Image(),b=new Image(),o={a,b,n:0,ok:false,cbs:[]};mrImg[name]=o;const d=()=>{if(++o.n===2){o.ok=true;o.cbs.forEach(f=>f());}};a.onload=d;b.onload=d;const rt=(im,u)=>{let k=0;im.onerror=()=>{if(k++<4)setTimeout(()=>{im.src=u+'?r='+Date.now();},1200*k);};im.src=u;};rt(a,'assets/salonlar/'+name+'_harap.webp');rt(b,'assets/salonlar/'+name+'_yeni.webp');const f=new Image();f.onload=()=>{o.f=f;};f.src='assets/salonlar/'+name+'_dolu.webp';}mrImg[name].cbs.push(cb);}
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.src&&!(t.dataset.rt>=3)){t.dataset.rt=(+t.dataset.rt||0)+1;const u=t.src.split('?')[0];setTimeout(()=>{t.src=u+'?r='+Date.now();},1500*t.dataset.rt);}},true);
 function mrPoly(c,pts,s){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x*s,y*s):c.moveTo(x*s,y*s));c.closePath();c.fill();}
 function mrDraw(cv,hi,bits){const o=mrImg[SCN[hi]];if(!o||!o.ok)return;const w=cv.width,h=cv.height,s=w/756,c=cv.getContext('2d');
  c.globalCompositeOperation='source-over';c.drawImage(o.a,0,0,w,h);if(!bits)return;
