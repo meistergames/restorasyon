@@ -850,12 +850,12 @@ const IC=(k,c='ic')=>`<img class="${c}" src="assets/ikonlar/${k}.webp" alt="">`;
 const HOMEIC='<svg class="ic" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="#ffd77a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5V20h4.5v-5.5h3V20H18v-9.5" fill="#ffd77a" stroke="#8a5a14" stroke-width=".8" stroke-linejoin="round"/></svg>';
 const LOCKIC=(k)=>`<span class="lkw">${IC(k)}${IC('kilit','lkb')}</span>`;
 const TOOLS=[
- {id:'cimbiz',name:tr('Cımbız'),ic:IC('cimbiz'),ik:'cimbiz',price:30,d:tr('Tepsiden seçtiğin 1 parçayı yığının en üstüne geri koyar.')},
- {id:'firca',name:tr('Fırça'),ic:IC('firca'),ik:'firca',price:30,d:tr('Üstü kapalı bir parçanın üstündekileri kenara iter, onu açar.')},
- {id:'buyutec',name:tr('Büyüteç'),ic:IC('buyutec'),ik:'buyutec',price:20,d:tr('3 saniye boyunca masadaki eserlerin açık parçalarını parlatır.')},
- {id:'ektepsi',name:tr('Ek Tepsi'),ic:IC('ek_tepsi'),ik:'ek_tepsi',price:40,d:tr('Bu bölüm için tepsiye 1 yer ekler (7→8).')},
- {id:'yapistir',name:tr('Yapıştırıcı'),ic:IC('yapistirici'),ik:'yapistirici',price:50,d:tr('Masadaki bir eserin 3 parçasını yığından alıp yerine yapıştırır.')},
- {id:'usta',name:tr('Usta Eli'),ic:IC('usta_eli'),ik:'usta_eli',price:80,d:tr('Tepsiyi boşaltır: masadakiler yerine uçar, diğerleri yığına döner.')}];
+ {id:'cimbiz',name:tr('Cımbız'),ic:IC('cimbiz'),ik:'cimbiz',price:60,d:tr('Tepsiden seçtiğin 1 parçayı yığının en üstüne geri koyar.')},
+ {id:'firca',name:tr('Fırça'),ic:IC('firca'),ik:'firca',price:60,d:tr('Üstü kapalı bir parçanın üstündekileri kenara iter, onu açar.')},
+ {id:'buyutec',name:tr('Büyüteç'),ic:IC('buyutec'),ik:'buyutec',price:40,d:tr('3 saniye boyunca masadaki eserlerin açık parçalarını parlatır.')},
+ {id:'ektepsi',name:tr('Ek Tepsi'),ic:IC('ek_tepsi'),ik:'ek_tepsi',price:80,d:tr('Bu bölüm için tepsiye 1 yer ekler (7→8).')},
+ {id:'yapistir',name:tr('Yapıştırıcı'),ic:IC('yapistirici'),ik:'yapistirici',price:100,d:tr('Masadaki bir eserin 3 parçasını yığından alıp yerine yapıştırır.')},
+ {id:'usta',name:tr('Usta Eli'),ic:IC('usta_eli'),ik:'usta_eli',price:160,d:tr('Tepsiyi boşaltır: masadakiler yerine uçar, diğerleri yığına döner.')}];
 const TOOL={};TOOLS.forEach((t,i)=>{t.hi=i;TOOL[t.id]=t;});
 function toolOpen(t){return save.tg.includes(t.hi);}
 function freeN(id){return(G&&G.free&&G.free[id])|0;}
@@ -980,21 +980,21 @@ const frameLvl=n=>n>=3?3:n>=2?2:n>=1?1:0;
 const STARS=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const goldFrames=()=>ITEMS.filter(t=>cnt(t.id)>=3).length;
 const ACH=[
- {id:'rest',n:tr('Restoratör'),d:tr('{m} eser onar'),g:()=>sumItems('n'),t:[[1,{vk:10}],[10,{vk:25}],[50,{vk:50,inf:15}],[100,{vk:100,tools:{usta:1}}],[250,{vk:150,inf:30}],[500,{vk:250,tools:{usta:2}}],[1000,{vk:500,inf:60}]]},
- {id:'lvl',n:tr('Azim'),d:tr('{m} bölüm tamamla'),g:()=>save.lvl-1,t:[[10,{vk:30}],[25,{vk:60,tools:{buyutec:2}}],[50,{vk:100,inf:30}],[100,{vk:200,tools:{usta:1}}],[200,{vk:300,inf:60}],[500,{vk:600,tools:{usta:3}}]]},
- {id:'halls',n:tr('Salon Küratörü'),d:tr('{m} salonu tamamla'),g:()=>hallsDone(),t:[[1,{vk:30,tools:{cimbiz:1}}],[3,{vk:60,tools:{firca:1}}],[6,{vk:150,tools:{usta:1}}]]},
- {id:'kinds',n:tr('Koleksiyoncu'),d:tr('{m} farklı eser topla'),g:()=>kindsGot(),t:[[6,{vk:20}],[12,{vk:40}],[24,{vk:80,inf:15}],[36,{vk:150,tools:{yapistir:2}}]]},
- {id:'frame',n:tr('Altın Çerçeve'),d:tr('{m} eseri yaldızlı çerçeveye taşı (3 kez onar)'),g:()=>goldFrames(),t:[[1,{vk:40}],[6,{vk:100,tools:{yapistir:1}}],[18,{vk:250,inf:30}],[36,{vk:500,tools:{usta:2}}]]},
- {id:'rare',n:tr('Hazine Avcısı'),d:tr('{m} nadir eser bul'),g:()=>sumItems('r'),t:[[1,{vk:15}],[5,{vk:60}],[15,{vk:120,inf:15}],[40,{vk:250,tools:{usta:1}}],[100,{vk:500,inf:60}]]},
- {id:'streak',n:tr('Seri Ustası'),d:tr('{m} bölüm üst üste kazan'),g:()=>save.st.best,t:[[3,{vk:20}],[5,{vk:30,tools:{ektepsi:1}}],[10,{vk:80,inf:15}],[20,{vk:160,tools:{usta:1}}],[40,{vk:400,inf:60}]]},
- {id:'pure',n:tr('Çıplak El'),d:tr('Alet kullanmadan {m} bölüm üst üste kazan'),g:()=>Math.max(save.st.pureBest|0,save.st.pure|0),t:[[3,{vk:20}],[5,{tools:{firca:2}}],[10,{vk:100,tools:{usta:1}}],[20,{vk:250,inf:30}]]},
- {id:'perfect',n:tr('Kusursuz'),d:tr('Tepsiye hiç parça düşürmeden {m} bölüm kazan'),g:()=>save.st.perfect|0,t:[[1,{vk:20}],[5,{vk:50,tools:{buyutec:2}}],[20,{vk:120,inf:30}],[50,{vk:300,tools:{usta:2}}]]},
- {id:'boss',n:tr('Usta İşi'),d:tr('{m} Usta İşi bölümü kazan'),g:()=>save.st.boss|0,t:[[1,{vk:50}],[3,{vk:80,tools:{ektepsi:2}}],[10,{vk:200,inf:30}],[25,{vk:400,tools:{usta:2}}]]},
+ {id:'rest',n:tr('Restoratör'),d:tr('{m} eser onar'),g:()=>sumItems('n'),t:[[1,{vk:5}],[10,{vk:10}],[50,{vk:25,inf:15}],[100,{vk:50,tools:{usta:1}}],[250,{vk:75,inf:30}],[500,{vk:125,tools:{usta:2}}],[1000,{vk:250,inf:60}]]},
+ {id:'lvl',n:tr('Azim'),d:tr('{m} bölüm tamamla'),g:()=>save.lvl-1,t:[[10,{vk:15}],[25,{vk:30,tools:{buyutec:2}}],[50,{vk:50,inf:30}],[100,{vk:100,tools:{usta:1}}],[200,{vk:150,inf:60}],[500,{vk:300,tools:{usta:3}}]]},
+ {id:'halls',n:tr('Salon Küratörü'),d:tr('{m} salonu tamamla'),g:()=>hallsDone(),t:[[1,{vk:15,tools:{cimbiz:1}}],[3,{vk:30,tools:{firca:1}}],[6,{vk:75,tools:{usta:1}}]]},
+ {id:'kinds',n:tr('Koleksiyoncu'),d:tr('{m} farklı eser topla'),g:()=>kindsGot(),t:[[6,{vk:10}],[12,{vk:20}],[24,{vk:40,inf:15}],[36,{vk:75,tools:{yapistir:2}}]]},
+ {id:'frame',n:tr('Altın Çerçeve'),d:tr('{m} eseri yaldızlı çerçeveye taşı (3 kez onar)'),g:()=>goldFrames(),t:[[1,{vk:20}],[6,{vk:50,tools:{yapistir:1}}],[18,{vk:125,inf:30}],[36,{vk:250,tools:{usta:2}}]]},
+ {id:'rare',n:tr('Hazine Avcısı'),d:tr('{m} nadir eser bul'),g:()=>sumItems('r'),t:[[1,{vk:10}],[5,{vk:30}],[15,{vk:60,inf:15}],[40,{vk:125,tools:{usta:1}}],[100,{vk:250,inf:60}]]},
+ {id:'streak',n:tr('Seri Ustası'),d:tr('{m} bölüm üst üste kazan'),g:()=>save.st.best,t:[[3,{vk:10}],[5,{vk:15,tools:{ektepsi:1}}],[10,{vk:40,inf:15}],[20,{vk:80,tools:{usta:1}}],[40,{vk:200,inf:60}]]},
+ {id:'pure',n:tr('Çıplak El'),d:tr('Alet kullanmadan {m} bölüm üst üste kazan'),g:()=>Math.max(save.st.pureBest|0,save.st.pure|0),t:[[3,{vk:10}],[5,{tools:{firca:2}}],[10,{vk:50,tools:{usta:1}}],[20,{vk:125,inf:30}]]},
+ {id:'perfect',n:tr('Kusursuz'),d:tr('Tepsiye hiç parça düşürmeden {m} bölüm kazan'),g:()=>save.st.perfect|0,t:[[1,{vk:10}],[5,{vk:25,tools:{buyutec:2}}],[20,{vk:60,inf:30}],[50,{vk:150,tools:{usta:2}}]]},
+ {id:'boss',n:tr('Usta İşi'),d:tr('{m} Usta İşi bölümü kazan'),g:()=>save.st.boss|0,t:[[1,{vk:25}],[3,{vk:40,tools:{ektepsi:2}}],[10,{vk:100,inf:30}],[25,{vk:200,tools:{usta:2}}]]},
  {id:'kit',n:tr('Alet Çantası'),d:tr('{m} farklı alet tipi kullan'),g:()=>Object.keys(save.st.used).length,t:[[6,{inf:30}]]},
- {id:'tooln',n:tr('Alet Ustası'),d:tr('Toplam {m} kez alet kullan'),g:()=>save.st.toolN|0,t:[[5,{vk:20}],[25,{vk:50,tools:{cimbiz:2}}],[100,{vk:120,tools:{firca:2}}],[300,{vk:300,tools:{usta:2}}]]},
- {id:'login',n:tr('Sadık Ziyaretçi'),d:tr('{m} gün üst üste giriş yap'),g:()=>save.st.loginBest|0,t:[[3,{vk:20}],[7,{vk:60,inf:30}],[30,{vk:250,tools:{usta:2}}],[100,{vk:800,inf:120}]]},
- {id:'spent',n:tr('Cömert Hami'),d:tr('Toplam {m} sikke harca'),g:()=>save.st.spent|0,t:[[100,{vk:20}],[500,{vk:60,tools:{cimbiz:1}}],[2000,{vk:150,inf:30}],[5000,{vk:300,tools:{usta:2}}],[10000,{vk:600,inf:60}]]},
- {id:'mp',n:tr('Başyapıt Restoratörü'),d:tr('{m} başyapıt onar'),g:()=>Object.keys(save.mp||{}).length,t:[[1,{vk:100,tools:{usta:1}}],[3,{vk:250,inf:60}],[5,{vk:500,tools:{usta:3}}],[10,{vk:1000,inf:120}]]},
+ {id:'tooln',n:tr('Alet Ustası'),d:tr('Toplam {m} kez alet kullan'),g:()=>save.st.toolN|0,t:[[5,{vk:10}],[25,{vk:25,tools:{cimbiz:2}}],[100,{vk:60,tools:{firca:2}}],[300,{vk:150,tools:{usta:2}}]]},
+ {id:'login',n:tr('Sadık Ziyaretçi'),d:tr('{m} gün üst üste giriş yap'),g:()=>save.st.loginBest|0,t:[[3,{vk:10}],[7,{vk:30,inf:30}],[30,{vk:125,tools:{usta:2}}],[100,{vk:400,inf:120}]]},
+ {id:'spent',n:tr('Cömert Hami'),d:tr('Toplam {m} sikke harca'),g:()=>save.st.spent|0,t:[[100,{vk:10}],[500,{vk:30,tools:{cimbiz:1}}],[2000,{vk:75,inf:30}],[5000,{vk:150,tools:{usta:2}}],[10000,{vk:300,inf:60}]]},
+ {id:'mp',n:tr('Başyapıt Restoratörü'),d:tr('{m} başyapıt onar'),g:()=>Object.keys(save.mp||{}).length,t:[[1,{vk:50,tools:{usta:1}}],[3,{vk:125,inf:60}],[5,{vk:250,tools:{usta:3}}],[10,{vk:500,inf:120}]]},
  {id:'coins',n:tr('Hazine Sandığı'),d:tr('Toplam {m} sikke kazan'),g:()=>save.st.coinTot|0,t:[[500,{tools:{yapistir:1}}],[2000,{inf:30,tools:{usta:1}}],[10000,{inf:60,tools:{usta:3}}]]}];
 const MEDAL=['#b07a4a','#b8c2cc','#e8b84a','#7fd1c6','#d77cf0','#ff7a59','#fff2a8'];
 function achInfo(a){const v=a.g(),c=save.ach[a.id]|0,T=a.t.length,cur=a.t[Math.min(c,T-1)];return{v,c,T,m:cur[0],r:cur[1],done:c>=T,ready:c<T&&v>=cur[0]};}
