@@ -932,7 +932,7 @@ function pileC(p,nx,ny,rot){const P=L.pile,m=L.PS*.5;const w=Math.max(0,P.w*G.sp
 function onPile(q){return q.state==='pile'||(q.state==='fly'&&q.fly.to==='pile');}
 function placeOnTop(p){
  let best=null;const rot=rnd(-.5,.5);
- for(let k=0;k<18;k++){const nx=Math.random(),ny=Math.random(),c=pileC(p,nx,ny,rot);let sc=0;
+ for(let k=0;k<18;k++){const nx=Math.random(),ny=Math.random(),c=pileC(p,nx,ny,rot);let sc=inCrateZone(p,nx,ny,rot)?99:0;
   G.pieces.forEach(q=>{if(q===p||!onPile(q))return;const c2=pileC(q,q.nx,q.ny,q.rot);if(Math.hypot(c[0]-c2[0],c[1]-c2[1])<(p.rad+q.rad)*L.PS*.8)sc++;});
   if(!best||sc<best.sc)best={sc,nx,ny};}
  p.nx=best.nx;p.ny=best.ny;p.rot=rot;p.z=Math.max(...G.pieces.map(q=>q.z))+1;p.blockers=[];
@@ -1208,7 +1208,7 @@ function arrangePile(){
   if(at&&at%20===0)mix*=.75;
   const N=G.pieces.length;
   G.pieces.map(p=>({p,key:Math.max(0,p.a-1)+Math.random()*mix})).sort((a,b)=>a.key-b.key).forEach((o,idx)=>{o.p.z=N-1-idx;});
-  G.pieces.forEach(p=>{p.nx=Math.random();p.ny=Math.random();p.rot=rnd(-.55,.55);});
+  G.pieces.forEach(p=>{p.rot=rnd(-.55,.55);let k=0;do{p.nx=Math.random();p.ny=Math.random();}while(inCrateZone(p,p.nx,p.ny,p.rot)&&++k<40);});
   computeBlockers();
   const r=solve();
   if(r.ok){if(r.maxTray>=minT)done=true;else if(!best||r.maxTray>best.m)best={m:r.maxTray,s:snap()};}
@@ -1366,7 +1366,8 @@ function setupCrate(n){const K=crateFor(n);G.crate=null;if(!K||G.pieces.length<K
   if(r.ok){inside.forEach(p=>{p.state='crate';});G.crate={inside,keys,open:false,t:0};return;}
   G.pieces.forEach((p,i)=>{p.blockers=snap[i].slice();});}
 }
-function crateXY(){const P=L.pile,w=L.PS*.95,h=L.PS*.8;return[P.x+w/2+10,P.y+h/2+10,w,h];}
+function inCrateZone(p,nx,ny,rot){if(!G||!crateFor(G.n))return false;const P=L.pile,[x,y]=pileC(p,nx,ny,rot),[cx,cy,w,h]=crateXY(),m=p.rad*L.PS*1.15;return x<cx+w/2+m&&y<cy+h/2+20+m&&x>P.x-m&&y>P.y-m;}
+function crateXY(){const P=L.pile,w=L.PS*.8,h=L.PS*.68;return[P.x+w/2+10,P.y+h/2+10,w,h];}
 function crateTick(dt){const c=G.crate;if(!c||c.open)return;c.t+=dt;const[cx,cy]=crateXY();
  c.keys.forEach(k=>{if(!k.got&&k.cov.every(q=>q.state!=='pile')){k.got=true;k.t=0;k.sx=k.x;k.sy=k.y;SFX.chime();}if(k.got&&k.t<1){k.t=Math.min(1,k.t+dt/.7);if(k.t>=1){k.done=true;SFX.click();vib(10);}}});
  if(c.keys.every(k=>k.done)){c.open=true;c.openT=0;SFX.shine();vib(20);dust(cx,cy,['#8a5a2b','#cbb796','#ffd36a'],18);
