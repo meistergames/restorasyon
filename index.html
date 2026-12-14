@@ -1479,7 +1479,7 @@ function mrCard(hi){if(!SCN[hi])return null;const open=hallOpen(hi),lv=mrLvl(hi)
  const cv=document.createElement('canvas');cv.width=378;cv.height=672;d.appendChild(cv);
  d.insertAdjacentHTML('beforeend',`<div class="mrinfo"><b>${tr('Salon Restorasyonu')}</b>${mrDots(hi)}</div><button class="bt" ${open?'':'disabled'}>${lv>=6?tr('Salonu Gez'):open?tr('Salonu Onar'):tr('Salon kilitli')}</button>`);
  mrLoad(SCN[hi],()=>mrDraw(cv,hi,mrBits(hi)));d.querySelector('button').onclick=()=>{$('#museum').style.display='none';openScene(hi,null,'museum');};cv.onclick=()=>{if(open){$('#museum').style.display='none';openScene(hi,null,'museum');}};return d;}
-const MR_VSLOT=[[112,818,112],[237,812,70],[643,818,112]];
+const MR_VSLOT=[[112,818,112],[237,812,70],[643,818,112]];const MR_VSLOT_H={6:[[378,603,120],[242,655,58],[515,660,62]]};
 const HAMMER='<svg viewBox="0 0 64 64" width="100%" height="100%"><rect x="29" y="22" width="7" height="38" rx="3" fill="#8a5a2b" stroke="#3a2410" stroke-width="2"/><rect x="12" y="8" width="40" height="17" rx="4" fill="#9aa3ab" stroke="#2e3338" stroke-width="2.5"/><rect x="14" y="10" width="36" height="5" rx="2" fill="#d5dbe0"/></svg>';
 const MR_HN=()=>['Osmanlı','Japonya','Antik Yunan','İran','Hollanda','Çin','Tablolar'].map(n=>tr(n));
 function mrTabs(cur){return `<div class="sctabs">${MR_HN().map((n,i)=>{const ok=SCN[i]&&hallOpen(i),done=ok&&mrLvl(i)>=6;return `<button data-h="${i}" class="${i===cur?'on':''}${ok?'':' off'}">${done?'✦ ':''}${n}${ok?'':`<small>${SCN[i]?tr('Kilitli'):tr('Yakında')}</small>`}</button>`;}).join('')}</div>`;}
@@ -1491,7 +1491,7 @@ function mrEdge(){let e=$('#mSalon');const hi=mrHallPick();if(hi<0){if(e)e.remov
   m.addEventListener('touchend',ev=>{const t=ev.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(dx<-60&&Math.abs(dy)<60){const h=mrHallPick();if(h>=0)openScene(h,null,'menu');}},{passive:true});}}
 function mrVitrines(ov,hi,anim){const wrap=ov.querySelector('.scwrap');wrap.querySelectorAll('.scvit').forEach(e=>e.remove());if(!anim)return 0;
  const its=ITEMS.filter(t=>t.hi===hi&&!t.ret).sort((a,b)=>cnt(b.id)-cnt(a.id)).slice(0,3);
- its.forEach((t,i)=>{const[x,y,sz]=MR_VSLOT[i];const d=document.createElement('div');d.className='scvit';d.style.cssText=`left:${x/756*100}%;top:${y/1344*100}%;width:${sz/756*100}%`;
+ its.forEach((t,i)=>{const[x,y,sz]=(MR_VSLOT_H[hi]||MR_VSLOT)[i];const d=document.createElement('div');d.className='scvit';d.style.cssText=`left:${x/756*100}%;top:${y/1344*100}%;width:${sz/756*100}%`;
   const c=thumb(t,120);c.style.cssText='width:100%;height:auto;display:block';d.appendChild(c);wrap.appendChild(d);
   if(anim)d.animate([{transform:'translate(-50%,-50%) translateY(260px) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) translateY(-18px) scale(1.15)',opacity:1,offset:.7},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:700,delay:i*450,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}).onfinish=()=>{SFX.chime&&SFX.chime();mrSpark(wrap,x,y,10);d.animate([{opacity:1,filter:'brightness(1) blur(0)'},{opacity:0,filter:'brightness(2.5) blur(6px)'}],{duration:600,fill:'forwards'});};});
  const o=mrImg[SCN[hi]];if(o&&o.f){const c2=ov.querySelector('.scnew');setTimeout(()=>{c2.style.transition='none';c2.style.opacity='0';c2.getContext('2d').drawImage(o.f,0,0,c2.width,c2.height);void c2.offsetWidth;c2.style.transition='opacity 1s ease';c2.style.opacity='1';},its.length*450+700);}
